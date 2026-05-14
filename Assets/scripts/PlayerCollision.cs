@@ -1,39 +1,50 @@
 using UnityEngine;
 
 public class PlayerCollision : MonoBehaviour
+
+
 {
-    private int points = 0;
+    GameObject currentCollectible;
+    int collCount = 0;
 
-    void Start()
-    {
-    }
-
-    void Update()
-    {
-    }
+    // Expose the collectible count for other scripts (read-only)
+    public int CollectibleCount { get { return collCount; } }
 
     void OnCollisionEnter(Collision collision)
     {
-        var other = collision.gameObject;
-        Debug.Log("Player collided with " + other.name);
-
-        if (other.CompareTag("Bolas") || other.name.ToLower().Contains("bola"))
+        if(collision.gameObject.tag == "Colle")
         {
-            Destroy(other);
-            points++;
-            Debug.Log("Points: " + points);
+            currentCollectible = collision.gameObject;
+        }
+
+    }
+
+    void OnCollisionExit(Collision collision)
+    {
+        if (collision.gameObject == currentCollectible)
+        {
+            currentCollectible = null;
         }
     }
 
-    void OnTriggerEnter(Collider collision)
+    void OnInteract()
     {
-        var door = collision.gameObject;
-        Debug.Log("Player entered trigger: " + door.name);
-
-        if (points == 5)
+        if (currentCollectible == null)
         {
-            Debug.Log("Points = 5, destroying door");
-            Destroy(door);
+            Debug.Log("No collectible in range to interact with.");
+            return;
         }
+
+        if (!currentCollectible.activeInHierarchy)
+        {
+            Debug.Log("Collectible is no longer available.");
+            currentCollectible = null;
+            return;
+        }
+
+        collCount++;
+        Debug.Log("Player has collected " + collCount + " collectibles");
+        Destroy(currentCollectible);
+        currentCollectible = null;
     }
 }

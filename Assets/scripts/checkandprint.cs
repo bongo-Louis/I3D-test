@@ -2,25 +2,24 @@ using UnityEngine;
 
 public class checkandprint : MonoBehaviour
 {
-    private int points = 0;
-
-    void Start()
+    void OnTriggerEnter(Collider other)
     {
-    }
+        var entering = other.gameObject;
+        Debug.Log("Trigger entered with " + entering.name);
 
-    void Update()
-    {
-    }
-
-    void OnTriggerEnter(Collider collision)
-    {
-        var door = collision.gameObject;
-        Debug.Log("Trigger entered with " + door.name);
-        
-        if (points == 5)
+        var pc = entering.GetComponent<PlayerCollision>();
+        if (pc != null)
         {
-            Debug.Log("Points is 5 - destroying door");
-            Destroy(door);
+            int count = pc.CollectibleCount;
+            if (count >= 5)
+            {
+                Debug.Log("collCount >= 5 - destroying door: " + gameObject.name);
+                Destroy(gameObject);
+            }
+            else
+            {
+                Debug.Log("Need 5 collectibles to open door. Current: " + count);
+            }
         }
     }
 }
